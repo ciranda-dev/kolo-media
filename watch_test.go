@@ -154,7 +154,8 @@ func TestCatalogUpdateSwitchesRendition(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitTrack("cam-low")
-	if s := w.Stats(); s.Video.Subscriptions != 3 || s.Audio.Subscriptions != 1 || s.Audio.Err != nil {
+	// 3, or 4 when a retry of cam under the old catalog came first.
+	if s := w.Stats(); s.Video.Subscriptions < 3 || s.Video.Track != "cam-low" || s.Audio.Subscriptions != 1 || s.Audio.Err != nil {
 		t.Errorf("stats %+v", s)
 	}
 	collect(t, w, c, Audio, 5)

@@ -526,6 +526,7 @@ func TestSecureCameraToggle(t *testing.T) {
 	cam := addTrack(t, a.b, videoTrack())
 	sub := rawSub(t, s, a.ns, "cam", kolomoq.JoinNextObject)
 	waitFor(t, "subscriber", func() bool { return cam.writer.Subscribers() > 0 })
+	restarted := time.Now()
 	startSource(t, cam, clock, 33*time.Millisecond, 10)
 	o, err := nextNormal(t, sub, 10*time.Second)
 	if err != nil {
@@ -535,9 +536,14 @@ func TestSecureCameraToggle(t *testing.T) {
 		t.Fatalf("Key ID %d after the toggle, %d before", a.sender.KeyID(), kid)
 	}
 	checkSealed(t, "cam", o, a.sender.KeyID(), nil)
-	waitFor(t, "the new camera track", func() bool { return w.Stats().Video.Subscriptions == 2 })
+	// The old track's end can arrive before the catalog that drops it: resume then retries under the
+	// old catalog and may get the new track, so the re-added track can be the third subscription.
+	waitFor(t, "the new camera track", func() bool { return w.Stats().Video.Subscriptions >= 2 })
+	if !playsAfter(w, clock, restarted, 10*time.Second) {
+		t.Fatal("the watcher did not play the new camera track")
+	}
 	collect(t, w, clock, Video, 5)
-	if st := w.Stats().Video; st.Unauthenticated != 0 {
+	if st := w.Stats().Video; st.Track != "cam" || st.Err != nil || st.Subscriptions > 3 || st.Unauthenticated != 0 {
 		t.Errorf("stats %+v", st)
 	}
 }
