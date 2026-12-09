@@ -833,12 +833,13 @@ func (r *scaleRoom) remove(x *scaleParty, observe time.Duration) {
 			}
 		}
 		// A frame captured after SetMembers returned is sealed under the new key, so it never plays.
+		// Strictly after: on Windows the clock moves in ticks, and a frame captured just before can read the same time.
 		pw := r.pair(x, pr.s)
 		if pw == nil {
 			continue
 		}
 		for _, k := range []Kind{Audio, Video} {
-			if c := pw.lastCap[k].Load(); c >= int64(pr.ret) {
+			if c := pw.lastCap[k].Load(); c > int64(pr.ret) {
 				r.t.Errorf("removed member played %s captured %v after the rotation", k, time.Duration(c-int64(pr.ret)))
 			}
 		}
