@@ -162,9 +162,9 @@ Details: [guide](docs/guide.md#protected-media), [formats](docs/formats.md#prote
 
 | Platform | Status |
 |---|---|
-| macOS arm64, Go 1.27.3 | `go vet`, `go test`, `go test -race` pass; the examples run |
-| Linux | not run; cross-vetted for amd64 and 386 |
-| Windows | not run; cross-vetted |
+| macOS arm64 and x64, Go 1.27.4 | `go vet`, `go test` and `go test -race` pass; on arm64 the examples run |
+| Linux arm64 and x64 | `go vet` and `go test` pass, with `-race` on arm64; CI also runs `go test` for 386 |
+| Windows arm64 and x64 | `go vet` and `go test` pass, with `-race` on x64; x64 ran emulated on Windows on Arm |
 
 It builds with `CGO_ENABLED=0` and needs Go 1.26 or newer. Opus frames from kolo-audio and VP8 frames from kolo-video were published, watched and decoded on loopback. VIDEO_FRAME_MARKING is not written or read, because LOC leaves its bit layout to another RFC.
 
